@@ -19,7 +19,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Install compiler and LLVM tools
-        run: sudo apt-get update && sudo apt-get install -y clang llvm
+      - name: Install compiler, device-tree and QEMU tools
+        run: sudo apt-get update && sudo apt-get install -y clang lld llvm device-tree-compiler qemu-system-arm
       - name: Test experimental loader and compile AArch64 objects
         run: bash experimental/z9/check.sh
+      - name: Test experimental ARM64 entry in QEMU
+        run: bash experimental/z9/entry/check.sh
