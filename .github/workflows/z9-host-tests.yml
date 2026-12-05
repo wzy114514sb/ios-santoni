@@ -1,0 +1,25 @@
+name: Z9 experimental host tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [z9-bringup]
+    paths:
+      - "experimental/z9/**"
+      - "tools/mkadt.py"
+      - "tools/adt.py"
+      - ".github/workflows/z9-host-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install compiler and LLVM tools
+        run: sudo apt-get update && sudo apt-get install -y clang llvm
+      - name: Test experimental loader and compile AArch64 objects
+        run: bash experimental/z9/check.sh

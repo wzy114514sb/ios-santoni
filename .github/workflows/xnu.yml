@@ -193,7 +193,6 @@ jobs:
         id: github_buildtree
         uses: actions/upload-artifact@v4
         if: always()
-        continue-on-error: true
         with:
           name: xnu-buildtree
           path: buildtree.tgz
@@ -224,7 +223,6 @@ jobs:
         id: github_kernel
         uses: actions/upload-artifact@v4
         if: always()
-        continue-on-error: true
         with:
           name: xnu-kernel
           path: out/
@@ -243,37 +241,11 @@ jobs:
         id: github_boot_kernel
         uses: actions/upload-artifact@v4
         if: success()
-        continue-on-error: true
         with:
           name: xnu-boot-kernel
           path: boot-kernel/
           if-no-files-found: error
           retention-days: 7
-
-      # outcome retains the original failure despite continue-on-error. Each
-      # fallback is independent, including after another fallback has failed.
-      # Build/test/patch failures are never ignored; failure of both upload
-      # services also fails the run. Links and archive hashes go in the summary.
-      - name: Upload build tree to GoFile after GitHub failure
-        id: gofile_buildtree
-        if: ${{ !cancelled() && steps.github_buildtree.outcome == 'failure' }}
-        run: bash tools/gofile-upload.sh buildtree.tgz
-
-      - name: Upload full kernel artifacts to GoFile after GitHub failure
-        id: gofile_kernel
-        if: ${{ !cancelled() && steps.github_kernel.outcome == 'failure' }}
-        run: |
-          archive="xnu-kernel-${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.tgz"
-          tar czf "$archive" -C out .
-          bash tools/gofile-upload.sh "$archive"
-
-      - name: Upload boot kernel to GoFile after GitHub failure
-        id: gofile_boot_kernel
-        if: ${{ !cancelled() && steps.github_boot_kernel.outcome == 'failure' }}
-        run: |
-          archive="xnu-boot-kernel-${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.tgz"
-          tar czf "$archive" -C boot-kernel .
-          bash tools/gofile-upload.sh "$archive"
 
   graphics_userspace:
     if: ${{ inputs.userspace_only == 'true' || inputs.userspace_only == 'mesa' || inputs.userspace_only == 'gles' || inputs.userspace_only == 'capture' }}
