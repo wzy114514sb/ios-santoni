@@ -1,0 +1,20 @@
+--- a/osfmk/arm64/sweet_early.c
++++ b/osfmk/arm64/sweet_early.c
+@@ -14,9 +14,17 @@
+ #if defined(SANTONI)
+ static volatile uint8_t *early_fb = (volatile uint8_t *)(uintptr_t)0x90001000;
+ #define EARLY_FB early_fb
++/* Z9 geometry is only valid for the confirmed lk2nd splash handoff. */
++#define Z9_EARLY_FB_EXPERIMENTAL 1
++#if defined(Z9_EARLY_FB_EXPERIMENTAL)
++#define EARLY_W 320u
++#define EARLY_H 360u
++#define EARLY_STRIDE 960u
++#else
+ #define EARLY_W 720u
+ #define EARLY_H 1280u
+ #define EARLY_STRIDE 2160u
++#endif
+ #define EARLY_SCALE 1u
+ #define EARLY_CELL_W (8u * EARLY_SCALE)
+ #define EARLY_CELL_H (16u * EARLY_SCALE)
