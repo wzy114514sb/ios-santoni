@@ -1,0 +1,27 @@
+--- a/bsd/dev/santoni_sdhci.c
++++ b/bsd/dev/santoni_sdhci.c
+@@ -35,6 +35,18 @@
+  * emmcrw=1 nor the userdata fence, and it refuses anything outside that area.
+  */
+ #if defined(ARM64_BOARD_CONFIG_SANTONI)
++
++/* Z9 first-entry experiment: compile out the entire Santoni SDHCI driver,
++ * its block-write implementation, persistent logger, and input side effects.
++ * Do not key this safety guard to a runtime boot argument or ADT property. */
++#include <sys/types.h>
++#include <sys/errno.h>
++
++int santoni_sdhci_probe(void) { return ENXIO; }
++int santoni_sdhci_rootdev(dev_t *dev) { (void)dev; return ENXIO; }
++void santoni_log_append(const char *c, int size) { (void)c; (void)size; }
++
++#if 0 /* Full Santoni implementation is excluded in the Z9 candidate. */
+ 
+ #include <sys/param.h>
+ #include <sys/systm.h>
+@@ -4942,4 +4954,5 @@
+ 	return 0;
+ }
+ 
++#endif /* disabled implementation */
+ #endif /* ARM64_BOARD_CONFIG_SANTONI */

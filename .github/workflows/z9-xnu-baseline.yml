@@ -106,6 +106,7 @@ jobs:
             cp experimental/z9/9999-z9-stage-markers.patch dxb/patches/
             cp experimental/z9/9999-z9-entry-markers.patch dxb/patches/
             cp experimental/z9/9999-z9-entry-stop.patch dxb/patches/
+            cp experimental/z9/9999-z9-disable-santoni-sdhci.patch dxb/patches/
           fi
           # libfirehose_kernel is built arm64e-only; the SWEET kernel is plain arm64.
           # topaz: Cortex-A53/A73 (ARMv8.0), so the same -mcpu as the kernel
@@ -192,6 +193,12 @@ jobs:
           grep -F 'Applying patch:' build.log | grep -F '9999-z9-entry-markers.patch'
           if grep -F 'Skipping patch' build.log | grep -F '9999-z9-entry-stop.patch'; then echo '::error::Z9 halt patch skipped'; exit 1; fi
           grep -F 'Applying patch:' build.log | grep -F '9999-z9-entry-stop.patch'
+          if grep -F 'Skipping patch' build.log | grep -F '9999-z9-disable-santoni-sdhci.patch'; then echo '::error::Z9 storage disable patch skipped'; exit 1; fi
+          grep -F 'Applying patch:' build.log | grep -F '9999-z9-disable-santoni-sdhci.patch'
+          grep -F 'int santoni_sdhci_probe(void) { return ENXIO; }' dxb/xnu/bsd/dev/santoni_sdhci.c
+          grep -F 'int santoni_sdhci_rootdev(dev_t *dev) { (void)dev; return ENXIO; }' dxb/xnu/bsd/dev/santoni_sdhci.c
+          grep -F 'void santoni_log_append(const char *c, int size) { (void)c; (void)size; }' dxb/xnu/bsd/dev/santoni_sdhci.c
+          grep -F '#if 0 /* Full Santoni implementation is excluded in the Z9 candidate. */' dxb/xnu/bsd/dev/santoni_sdhci.c
           grep -F 'Z9 diagnostic: stop immediately after the physical entry marker.' dxb/xnu/osfmk/arm64/start.s
           grep -F 'Z9: 32 rows of 320 BGR24 pixels' dxb/xnu/osfmk/arm64/start.s
           grep -F '#define Z9_EARLY_FB_EXPERIMENTAL 1' dxb/xnu/osfmk/arm64/sweet_early.c
