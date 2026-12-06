@@ -23,3 +23,10 @@ exercises a Santoni-generated ADT as a parser fixture, and checks that the
 AArch64 freestanding objects have no undefined symbols. The fixture is not a
 Z9 device tree, and passing tests does not establish hardware compatibility.
 Generated files go to the ignored `experimental/z9/out/` directory.
+
+The opt-in `z9_early_display` GitHub Actions build applies both
+`9999-z9-early-console.patch` and `9999-z9-stage-markers.patch`. The latter
+places 21 stage indicators within the experimental 320-pixel display. The
+workflow tests the patched console on the host under ASan/UBSan, but this does
+not establish the physical framebuffer mapping or that XNU can boot on Z9.
+The default workflow does not apply either experimental patch.
