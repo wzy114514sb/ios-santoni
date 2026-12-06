@@ -3,6 +3,11 @@ name: Z9 XNU baseline (Santoni configuration)
 on:
   workflow_dispatch:
     inputs:
+      z9_early_display:
+        description: Build with experimental Z9 early framebuffer geometry (not boot-ready)
+        type: boolean
+        required: true
+        default: false
       macos_version:
         description: macOS release whose xnu to build (13.5 = xnu-8796, iOS 16 era)
         default: "13.5"
@@ -32,7 +37,7 @@ on:
 
 
 concurrency:
-  group: xnu-${{ github.ref }}-${{ inputs.userspace_only || 'kernel' }}
+  group: xnu-${{ github.ref }}-${{ inputs.userspace_only || 'kernel' }}-${{ inputs.z9_early_display || 'baseline' }}
   cancel-in-progress: true
 
 env:
@@ -95,6 +100,10 @@ jobs:
           git -C dxb checkout -q FETCH_HEAD
           # 12.5-14.3 use the top-level patches dir; ours go next to blacktop's
           cp xnu/patches/*.patch xnu/patches/*.sh dxb/patches/
+          if [ "${{ inputs.z9_early_display }}" = "true" ]; then
+            test "$MACOS_VERSION" = 13.5 && test "$MACHINE_CONFIG" = SANTONI
+            cp experimental/z9/9999-z9-early-console.patch dxb/patches/
+          fi
           # libfirehose_kernel is built arm64e-only; the SWEET kernel is plain arm64.
           # topaz: Cortex-A53/A73 (ARMv8.0), so the same -mcpu as the kernel
           # (clang's apple-m1 default emits LSE atomics and LDAPR)
@@ -163,6 +172,20 @@ jobs:
             exit 1
           fi
           echo "no Santoni bring-up patch skipped"
+
+      - name: Verify the Z9 display candidate was applied and compiled
+        if: ${{ success() && inputs.z9_early_display }}
+        run: |
+          set -eu
+          if grep -F 'Skipping patch' build.log | grep -F '9999-z9-early-console.patch'; then
+            echo '::error::Z9 display patch was skipped'; exit 1
+          fi
+          grep -F 'Applying patch:' build.log | grep -F '9999-z9-early-console.patch'
+          grep -F '#define Z9_EARLY_FB_EXPERIMENTAL 1' dxb/xnu/osfmk/arm64/sweet_early.c
+          grep -F '#define EARLY_W 320u' dxb/xnu/osfmk/arm64/sweet_early.c
+          grep -F '#define EARLY_H 360u' dxb/xnu/osfmk/arm64/sweet_early.c
+          grep -F '#define EARLY_STRIDE 960u' dxb/xnu/osfmk/arm64/sweet_early.c
+          grep -F 'sweet_early.c' build.log
 
       - name: Verify Santoni does not enable the absent iOS identity resolver
         if: success()
