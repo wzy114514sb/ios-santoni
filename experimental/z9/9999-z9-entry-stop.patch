@@ -1,0 +1,11 @@
+--- a/osfmk/arm64/start.s
++++ b/osfmk/arm64/start.s
+@@ -522,4 +522,7 @@
+ 	subs	x2, x2, #1
+ 	b.ne	1b
+ 	dsb		sy
++	/* Z9 diagnostic: stop immediately after the physical entry marker. */
++2:	wfe
++	b	2b
+ #elif defined(SWEET)
+
